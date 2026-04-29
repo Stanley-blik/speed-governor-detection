@@ -34,3 +34,16 @@ def load_raw_csv(input_path: str) -> pd.DataFrame:
             details.append(f"unexpected columns: {extra}")
         raise ValueError("; ".join(details))
     return frame[EXPECTED_COLUMNS].copy()
+
+
+def prepare_timestamps(frame: pd.DataFrame) -> pd.DataFrame:
+    prepared = frame.copy()
+    prepared["timestamp"] = prepared["timestamp"].astype(float)
+    prepared = prepared.sort_values(["ride_id", "timestamp"]).reset_index(drop=True)
+    ride_duration = prepared.groupby("ride_id")["timestamp"].transform(lambda series: series.max() - series.min())
+    prepared["ride_duration_seconds"] = ride_duration.astype(float)
+    return prepared
+
+
+def split_by_ride(frame: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    return {ride_id: ride.copy() for ride_id, ride in frame.groupby("ride_id", sort=True)}
