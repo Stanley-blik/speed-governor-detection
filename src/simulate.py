@@ -78,10 +78,11 @@ def simulate_ride(profile: RidingProfile, rng: random.Random) -> List[Dict[str, 
         delta = desired_speed - current_speed
         current_speed += max(min(delta, 6.0), -10.0)
         current_speed = max(0.0, min(current_speed, profile.speed_limit))
+        observed_speed = max(0.0, min(rng.gauss(current_speed, DEFAULT_NOISE_SIGMA), profile.speed_limit))
         rows.append(
             {
                 "timestamp": float(second),
-                "speed_kmh": round(current_speed, 3),
+                "speed_kmh": round(observed_speed, 3),
                 "acceleration_ms2": 0.0,
                 "is_tampered": profile.is_tampered,
             }
