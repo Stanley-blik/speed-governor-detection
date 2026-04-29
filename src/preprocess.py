@@ -131,3 +131,12 @@ def feature_accel_spike_count(frame: pd.DataFrame, threshold_ms2: float = 3.0) -
         .rename(columns={"is_spike": "accel_spike_count"})
     )
     return spikes
+
+
+def feature_speed_variance(frame: pd.DataFrame) -> pd.DataFrame:
+    return (
+        frame.groupby("ride_id", as_index=False)["speed_kmh"]
+        .var()
+        .fillna(0.0)
+        .rename(columns={"speed_kmh": "speed_variance"})
+    )
