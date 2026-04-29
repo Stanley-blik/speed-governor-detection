@@ -161,3 +161,32 @@ def export_dataset(rows: List[Dict[str, float | bool]], output_path: str) -> Pat
         writer.writeheader()
         writer.writerows(rows)
     return output
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Generate synthetic SpeedSentinel ride telemetry.")
+    parser.add_argument("--n_rides", type=int, default=500, help="Number of ride sessions to generate.")
+    parser.add_argument(
+        "--tamper_ratio",
+        type=float,
+        default=0.3,
+        help="Fraction of rides that should be simulated as tampered.",
+    )
+    parser.add_argument(
+        "--output",
+        default="data/simulated/rides_raw.csv",
+        help="CSV path for generated telemetry output.",
+    )
+    parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility.")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    rows = generate_batch(n_rides=args.n_rides, tamper_ratio=args.tamper_ratio, seed=args.seed)
+    output = export_dataset(rows, args.output)
+    print(f"Generated {len(rows)} telemetry rows at {output}")
+
+
+if __name__ == "__main__":
+    main()
