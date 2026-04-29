@@ -65,3 +65,11 @@ def summarize_ride_durations(frame: pd.DataFrame) -> pd.DataFrame:
 
 def drop_speed_outliers(frame: pd.DataFrame, max_speed_kmh: float = 200.0) -> pd.DataFrame:
     return frame.loc[frame["speed_kmh"].between(0.0, max_speed_kmh)].copy()
+
+
+def detect_time_gaps(frame: pd.DataFrame, max_gap_seconds: float = 5.0) -> pd.DataFrame:
+    checked = frame.copy()
+    checked["time_gap_seconds"] = checked.groupby("ride_id")["timestamp"].diff().fillna(1.0)
+    gap_flags = checked.groupby("ride_id")["time_gap_seconds"].transform(lambda series: bool((series > max_gap_seconds).any()))
+    checked["has_large_gap"] = gap_flags
+    return checked
