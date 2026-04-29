@@ -29,3 +29,15 @@ def build_normal_profile(rng: random.Random, duration_seconds: int | None = None
         is_tampered=False,
         cruise_speed=min(cruise_speed, DEFAULT_NORMAL_SPEED_LIMIT),
     )
+
+
+def build_tampered_profile(rng: random.Random, duration_seconds: int | None = None) -> RidingProfile:
+    ride_duration_seconds = duration_seconds or rng.randint(*DEFAULT_DURATION_RANGE_SECONDS)
+    tampered_limit = rng.uniform(*DEFAULT_TAMPERED_SPEED_RANGE)
+    cruise_speed = rng.uniform(70.0, tampered_limit - 5.0)
+    return RidingProfile(
+        speed_limit=tampered_limit,
+        ride_duration_seconds=ride_duration_seconds,
+        is_tampered=True,
+        cruise_speed=cruise_speed,
+    )
