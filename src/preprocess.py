@@ -47,3 +47,17 @@ def prepare_timestamps(frame: pd.DataFrame) -> pd.DataFrame:
 
 def split_by_ride(frame: pd.DataFrame) -> dict[str, pd.DataFrame]:
     return {ride_id: ride.copy() for ride_id, ride in frame.groupby("ride_id", sort=True)}
+
+
+def summarize_ride_durations(frame: pd.DataFrame) -> pd.DataFrame:
+    summary = (
+        frame.groupby("ride_id", as_index=False)
+        .agg(
+            ride_start=("timestamp", "min"),
+            ride_end=("timestamp", "max"),
+            ride_duration_seconds=("ride_duration_seconds", "max"),
+        )
+        .sort_values("ride_id")
+        .reset_index(drop=True)
+    )
+    return summary
