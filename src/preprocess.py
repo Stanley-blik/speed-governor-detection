@@ -140,3 +140,13 @@ def feature_speed_variance(frame: pd.DataFrame) -> pd.DataFrame:
         .fillna(0.0)
         .rename(columns={"speed_kmh": "speed_variance"})
     )
+
+
+def feature_governor_breach_duration(frame: pd.DataFrame, threshold_kmh: float = 80.0) -> pd.DataFrame:
+    breaches = (
+        frame.assign(governor_breach_seconds=(frame["speed_kmh"] > threshold_kmh).astype(float))
+        .groupby("ride_id", as_index=False)["governor_breach_seconds"]
+        .sum()
+        .rename(columns={"governor_breach_seconds": "governor_breach_duration"})
+    )
+    return breaches
