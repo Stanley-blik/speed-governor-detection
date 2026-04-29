@@ -41,3 +41,16 @@ def build_tampered_profile(rng: random.Random, duration_seconds: int | None = No
         is_tampered=True,
         cruise_speed=cruise_speed,
     )
+
+
+def assign_idle_phases(profile: RidingProfile, rng: random.Random) -> RidingProfile:
+    max_idle_phases = max(1, profile.ride_duration_seconds // 240)
+    idle_phases: List[Tuple[int, int]] = []
+    for _ in range(rng.randint(1, max_idle_phases)):
+        idle_duration = rng.randint(10, 60)
+        start = rng.randint(0, max(0, profile.ride_duration_seconds - idle_duration - 1))
+        end = start + idle_duration
+        idle_phases.append((start, end))
+
+    profile.idle_phases = sorted(idle_phases)
+    return profile
