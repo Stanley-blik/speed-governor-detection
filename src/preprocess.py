@@ -107,3 +107,7 @@ def add_ride_level_zscores(frame: pd.DataFrame) -> pd.DataFrame:
 
 def normalize_frame(frame: pd.DataFrame) -> pd.DataFrame:
     return add_ride_level_zscores(add_minmax_normalized_columns(frame))
+
+
+def feature_max_speed(frame: pd.DataFrame) -> pd.DataFrame:
+    return frame.groupby("ride_id", as_index=False)["speed_kmh"].max().rename(columns={"speed_kmh": "max_speed"})
