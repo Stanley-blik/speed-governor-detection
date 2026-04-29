@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 from dataclasses import dataclass, field
+from pathlib import Path
 import random
 from typing import Dict, List, Tuple
 
@@ -11,6 +12,13 @@ DEFAULT_NORMAL_SPEED_LIMIT = 80.0
 DEFAULT_TAMPERED_SPEED_RANGE = (100.0, 130.0)
 DEFAULT_DURATION_RANGE_SECONDS = (180, 1200)
 DEFAULT_NOISE_SIGMA = 2.5
+RAW_FIELDNAMES = [
+    "ride_id",
+    "timestamp",
+    "speed_kmh",
+    "acceleration_ms2",
+    "is_tampered",
+]
 
 
 @dataclass(slots=True)
@@ -143,3 +151,13 @@ def generate_batch(
         dataset.extend(ride_rows)
 
     return dataset
+
+
+def export_dataset(rows: List[Dict[str, float | bool]], output_path: str) -> Path:
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=RAW_FIELDNAMES)
+        writer.writeheader()
+        writer.writerows(rows)
+    return output
