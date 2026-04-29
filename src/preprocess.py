@@ -73,3 +73,7 @@ def detect_time_gaps(frame: pd.DataFrame, max_gap_seconds: float = 5.0) -> pd.Da
     gap_flags = checked.groupby("ride_id")["time_gap_seconds"].transform(lambda series: bool((series > max_gap_seconds).any()))
     checked["has_large_gap"] = gap_flags
     return checked
+
+
+def drop_duplicate_rows(frame: pd.DataFrame) -> pd.DataFrame:
+    return frame.drop_duplicates(subset=EXPECTED_COLUMNS).reset_index(drop=True)
