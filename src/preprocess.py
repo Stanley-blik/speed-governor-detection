@@ -111,3 +111,13 @@ def normalize_frame(frame: pd.DataFrame) -> pd.DataFrame:
 
 def feature_max_speed(frame: pd.DataFrame) -> pd.DataFrame:
     return frame.groupby("ride_id", as_index=False)["speed_kmh"].max().rename(columns={"speed_kmh": "max_speed"})
+
+
+def feature_sustained_speed_ratio(frame: pd.DataFrame, threshold_kmh: float = 80.0) -> pd.DataFrame:
+    ratio = (
+        frame.assign(is_above_limit=frame["speed_kmh"] > threshold_kmh)
+        .groupby("ride_id", as_index=False)["is_above_limit"]
+        .mean()
+        .rename(columns={"is_above_limit": "sustained_speed_ratio"})
+    )
+    return ratio
