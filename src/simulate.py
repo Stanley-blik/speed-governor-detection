@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import csv
 from dataclasses import dataclass, field
 import random
@@ -118,3 +119,23 @@ def simulate_ride(profile: RidingProfile, rng: random.Random) -> List[Dict[str, 
         )
 
     return rows
+
+
+def generate_batch(
+    n_rides: int = 500,
+    tamper_ratio: float = 0.3,
+    seed: int = 42,
+) -> List[Dict[str, float | bool]]:
+    rng = random.Random(seed)
+    dataset: List[Dict[str, float | bool]] = []
+    tampered_rides = round(n_rides * tamper_ratio)
+
+    for ride_index in range(n_rides):
+        if ride_index < tampered_rides:
+            profile = build_tampered_profile(rng)
+        else:
+            profile = build_normal_profile(rng)
+        profile = assign_idle_phases(profile, rng)
+        dataset.extend(simulate_ride(profile, rng))
+
+    return dataset
