@@ -18,3 +18,14 @@ class RidingProfile:
     is_tampered: bool
     cruise_speed: float = 0.0
     idle_phases: List[Tuple[int, int]] = field(default_factory=list)
+
+
+def build_normal_profile(rng: random.Random, duration_seconds: int | None = None) -> RidingProfile:
+    ride_duration_seconds = duration_seconds or rng.randint(*DEFAULT_DURATION_RANGE_SECONDS)
+    cruise_speed = rng.uniform(45.0, 72.0)
+    return RidingProfile(
+        speed_limit=DEFAULT_NORMAL_SPEED_LIMIT,
+        ride_duration_seconds=ride_duration_seconds,
+        is_tampered=False,
+        cruise_speed=min(cruise_speed, DEFAULT_NORMAL_SPEED_LIMIT),
+    )
