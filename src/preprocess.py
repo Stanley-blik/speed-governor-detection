@@ -103,3 +103,7 @@ def add_ride_level_zscores(frame: pd.DataFrame) -> pd.DataFrame:
         stds = grouped.transform("std").fillna(0.0)
         normalized[f"{column}_zscore"] = ((normalized[column] - means) / stds.replace(0.0, 1.0)).fillna(0.0)
     return normalized
+
+
+def normalize_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    return add_ride_level_zscores(add_minmax_normalized_columns(frame))
