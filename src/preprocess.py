@@ -83,3 +83,23 @@ def filter_short_rides(frame: pd.DataFrame, min_duration_seconds: float = 60.0) 
     valid_rides = frame.groupby("ride_id")["ride_duration_seconds"].max()
     keep_ids = valid_rides.loc[valid_rides >= min_duration_seconds].index
     return frame.loc[frame["ride_id"].isin(keep_ids)].reset_index(drop=True)
+
+
+def add_minmax_normalized_columns(frame: pd.DataFrame) -> pd.DataFrame:
+    normalized = frame.copy()
+    for column in ["speed_kmh", "acceleration_ms2"]:
+        minimum = normalized[column].min()
+        maximum = normalized[column].max()
+        scale = maximum - minimum
+        normalized[f"{column}_minmax"] = 0.0 if scale == 0 else (normalized[column] - minimum) / scale
+    return normalized
+
+
+def add_ride_level_zscores(frame: pd.DataFrame) -> pd.DataFrame:
+    normalized = frame.copy()
+    for column in ["speed_kmh", "acceleration_ms2"]:
+        grouped = normalized.groupby("ride_id")[column]
+        means = grouped.transform("mean")
+        stds = grouped.transform("std").fillna(0.0)
+        normalized[f"{column}_zscore"] = ((normalized[column] - means) / stds.replace(0.0, 1.0)).fillna(0.0)
+    return normalized
