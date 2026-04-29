@@ -158,3 +158,62 @@ def feature_speed_percentile_95(frame: pd.DataFrame) -> pd.DataFrame:
         .quantile(0.95)
         .rename(columns={"speed_kmh": "speed_percentile_95"})
     )
+
+
+def assemble_feature_matrix(frame: pd.DataFrame) -> pd.DataFrame:
+    base = frame.groupby("ride_id", as_index=False)["is_tampered"].max()
+    features = base.merge(feature_max_speed(frame), on="ride_id")
+    features = features.merge(feature_sustained_speed_ratio(frame), on="ride_id")
+    features = features.merge(feature_accel_spike_count(frame), on="ride_id")
+    features = features.merge(feature_speed_variance(frame), on="ride_id")
+    features = features.merge(feature_governor_breach_duration(frame), on="ride_id")
+    features = features.merge(feature_speed_percentile_95(frame), on="ride_id")
+    return features.sort_values("ride_id").reset_index(drop=True)
+
+
+def preprocess_frame(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    prepared = prepare_timestamps(frame)
+    prepared = drop_speed_outliers(prepared)
+    prepared = detect_time_gaps(prepared)
+    prepared = drop_duplicate_rows(prepared)
+    prepared = filter_short_rides(prepared)
+    cleaned = normalize_frame(prepared)
+    features = assemble_feature_matrix(cleaned)
+    return cleaned, features
+
+
+def export_frame(frame: pd.DataFrame, output_path: str) -> Path:
+    output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(output, index=False)
+    return output
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Preprocess raw SpeedSentinel telemetry.")
+    parser.add_argument("--input", default="data/simulated/rides_raw.csv", help="Path to raw telemetry CSV.")
+    parser.add_argument(
+        "--clean_output",
+        default="data/processed/rides_clean.csv",
+        help="Path to cleaned telemetry CSV.",
+    )
+    parser.add_argument(
+        "--features_output",
+        default="data/processed/features.csv",
+        help="Path to ride-level feature matrix CSV.",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    raw = load_raw_csv(args.input)
+    cleaned, features = preprocess_frame(raw)
+    clean_path = export_frame(cleaned, args.clean_output)
+    feature_path = export_frame(features, args.features_output)
+    print(f"Cleaned telemetry rows: {len(cleaned)} -> {clean_path}")
+    print(f"Feature rows: {len(features)} -> {feature_path}")
+
+
+if __name__ == "__main__":
+    main()
