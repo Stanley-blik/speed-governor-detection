@@ -150,3 +150,11 @@ def feature_governor_breach_duration(frame: pd.DataFrame, threshold_kmh: float =
         .rename(columns={"governor_breach_seconds": "governor_breach_duration"})
     )
     return breaches
+
+
+def feature_speed_percentile_95(frame: pd.DataFrame) -> pd.DataFrame:
+    return (
+        frame.groupby("ride_id", as_index=False)["speed_kmh"]
+        .quantile(0.95)
+        .rename(columns={"speed_kmh": "speed_percentile_95"})
+    )
