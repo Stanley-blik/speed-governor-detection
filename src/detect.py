@@ -39,3 +39,19 @@ def compute_zscores(frame: pd.DataFrame) -> pd.DataFrame:
         else:
             scored[f"{column}_zscore"] = (scored[column] - mean) / std
     return scored
+
+
+def apply_zscore_threshold(scored: pd.DataFrame, threshold: float = 2.5) -> pd.DataFrame:
+    results = scored.copy()
+    zscore_columns = [f"{column}_zscore" for column in FEATURE_COLUMNS]
+    results["zscore_max_abs"] = results[zscore_columns].abs().max(axis=1)
+    results["zscore_flagged"] = results["zscore_max_abs"] > threshold
+    trigger_columns = []
+    for _, row in results.iterrows():
+        triggered = [
+            column for column in FEATURE_COLUMNS if abs(row[f"{column}_zscore"]) > threshold
+        ]
+        trigger_columns.append(",".join(triggered) if triggered else "")
+    results["zscore_trigger_features"] = trigger_columns
+    results["zscore_prediction"] = results["zscore_flagged"].astype(int)
+    return results
