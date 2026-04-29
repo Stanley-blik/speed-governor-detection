@@ -77,3 +77,9 @@ def detect_time_gaps(frame: pd.DataFrame, max_gap_seconds: float = 5.0) -> pd.Da
 
 def drop_duplicate_rows(frame: pd.DataFrame) -> pd.DataFrame:
     return frame.drop_duplicates(subset=EXPECTED_COLUMNS).reset_index(drop=True)
+
+
+def filter_short_rides(frame: pd.DataFrame, min_duration_seconds: float = 60.0) -> pd.DataFrame:
+    valid_rides = frame.groupby("ride_id")["ride_duration_seconds"].max()
+    keep_ids = valid_rides.loc[valid_rides >= min_duration_seconds].index
+    return frame.loc[frame["ride_id"].isin(keep_ids)].reset_index(drop=True)
