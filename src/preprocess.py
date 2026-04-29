@@ -121,3 +121,13 @@ def feature_sustained_speed_ratio(frame: pd.DataFrame, threshold_kmh: float = 80
         .rename(columns={"is_above_limit": "sustained_speed_ratio"})
     )
     return ratio
+
+
+def feature_accel_spike_count(frame: pd.DataFrame, threshold_ms2: float = 3.0) -> pd.DataFrame:
+    spikes = (
+        frame.assign(is_spike=frame["acceleration_ms2"] > threshold_ms2)
+        .groupby("ride_id", as_index=False)["is_spike"]
+        .sum()
+        .rename(columns={"is_spike": "accel_spike_count"})
+    )
+    return spikes
