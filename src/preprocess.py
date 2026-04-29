@@ -61,3 +61,7 @@ def summarize_ride_durations(frame: pd.DataFrame) -> pd.DataFrame:
         .reset_index(drop=True)
     )
     return summary
+
+
+def drop_speed_outliers(frame: pd.DataFrame, max_speed_kmh: float = 200.0) -> pd.DataFrame:
+    return frame.loc[frame["speed_kmh"].between(0.0, max_speed_kmh)].copy()
