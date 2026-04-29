@@ -136,6 +136,10 @@ def generate_batch(
         else:
             profile = build_normal_profile(rng)
         profile = assign_idle_phases(profile, rng)
-        dataset.extend(simulate_ride(profile, rng))
+        ride_rows = simulate_ride(profile, rng)
+        ride_id = f"ride_{ride_index + 1:04d}"
+        for row in ride_rows:
+            row["ride_id"] = ride_id
+        dataset.extend(ride_rows)
 
     return dataset
