@@ -69,13 +69,38 @@ def _target_speed(profile: RidingProfile, second: int, rng: random.Random) -> fl
     return min(profile.speed_limit, profile.cruise_speed * traffic_drag)
 
 
+def build_event_schedule(profile: RidingProfile, rng: random.Random) -> Dict[int, str]:
+    event_schedule: Dict[int, str] = {}
+    for start, end in profile.idle_phases:
+        event_schedule[start] = "stop"
+        if end < profile.ride_duration_seconds:
+            event_schedule[end] = "start"
+
+    braking_events = rng.randint(2, max(2, profile.ride_duration_seconds // 180))
+    pothole_events = rng.randint(1, max(1, profile.ride_duration_seconds // 300))
+    for _ in range(braking_events):
+        event_schedule[rng.randint(5, profile.ride_duration_seconds - 1)] = "sharp_brake"
+    for _ in range(pothole_events):
+        event_schedule[rng.randint(5, profile.ride_duration_seconds - 1)] = "pothole_response"
+
+    return event_schedule
+
+
 def simulate_ride(profile: RidingProfile, rng: random.Random) -> List[Dict[str, float | bool]]:
     rows: List[Dict[str, float | bool]] = []
     current_speed = 0.0
     previous_speed_ms = 0.0
+    event_schedule = build_event_schedule(profile, rng)
 
     for second in range(profile.ride_duration_seconds):
         desired_speed = _target_speed(profile, second, rng)
+        event = event_schedule.get(second)
+        if event == "sharp_brake":
+            desired_speed = max(0.0, desired_speed - rng.uniform(18.0, 32.0))
+        elif event == "pothole_response":
+            desired_speed = max(0.0, desired_speed - rng.uniform(5.0, 12.0))
+        elif event == "start":
+            desired_speed = max(desired_speed, rng.uniform(8.0, 18.0))
         delta = desired_speed - current_speed
         current_speed += max(min(delta, 6.0), -10.0)
         current_speed = max(0.0, min(current_speed, profile.speed_limit))
