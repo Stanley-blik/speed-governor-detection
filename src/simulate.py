@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass, field
 import random
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 
 DEFAULT_NORMAL_SPEED_LIMIT = 80.0
@@ -54,3 +55,36 @@ def assign_idle_phases(profile: RidingProfile, rng: random.Random) -> RidingProf
 
     profile.idle_phases = sorted(idle_phases)
     return profile
+
+
+def _is_idle_second(profile: RidingProfile, second: int) -> bool:
+    return any(start <= second < end for start, end in profile.idle_phases)
+
+
+def _target_speed(profile: RidingProfile, second: int, rng: random.Random) -> float:
+    if _is_idle_second(profile, second):
+        return 0.0
+
+    traffic_drag = rng.uniform(0.7, 1.0)
+    return min(profile.speed_limit, profile.cruise_speed * traffic_drag)
+
+
+def simulate_ride(profile: RidingProfile, rng: random.Random) -> List[Dict[str, float | bool]]:
+    rows: List[Dict[str, float | bool]] = []
+    current_speed = 0.0
+
+    for second in range(profile.ride_duration_seconds):
+        desired_speed = _target_speed(profile, second, rng)
+        delta = desired_speed - current_speed
+        current_speed += max(min(delta, 6.0), -10.0)
+        current_speed = max(0.0, min(current_speed, profile.speed_limit))
+        rows.append(
+            {
+                "timestamp": float(second),
+                "speed_kmh": round(current_speed, 3),
+                "acceleration_ms2": 0.0,
+                "is_tampered": profile.is_tampered,
+            }
+        )
+
+    return rows
