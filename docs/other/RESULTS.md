@@ -2,37 +2,39 @@
 
 ## Status
 
-Results are updated as experiments are completed. Last updated: 2026-04-29
+Results are updated as experiments are completed. Last updated: 2026-04-30
 
 ## Dataset Summary
 
 | Metric | Value |
 | --- | --- |
-| Total rides generated | — |
-| Normal rides | — |
-| Tampered rides | — |
-| Tamper ratio | — |
-| Ride duration range | — |
-| Features extracted | — |
+| Total rides generated | 500 |
+| Normal rides | 350 |
+| Tampered rides | 150 |
+| Tamper ratio | 30% |
+| Ride duration range | 3 to 20 minutes |
+| Features extracted | 6 |
 
 ## Model Performance
 
 | Model | Precision | Recall | F1-Score | ROC-AUC |
 | --- | --- | --- | --- | --- |
-| Z-Score Baseline | — | — | — | — |
-| Isolation Forest | — | — | — | — |
-| DBSCAN | — | — | — | — |
-| Ensemble | — | — | — | — |
+| Z-Score Baseline | 0.976 | 0.273 | 0.427 | 0.778 |
+| Isolation Forest | 0.780 | 0.780 | 0.780 | 0.907 |
+| DBSCAN | 0.300 | 1.000 | 0.462 | 0.500 |
+| Ensemble | 0.780 | 0.780 | 0.780 | 0.855 |
 
 ## Cross-Validation (Isolation Forest)
 
 - Folds: 5
-- Mean F1: —
-- Std F1: —
+- Mean F1: 0.783
+- Std F1: 0.069
 
 ## Key Observations
 
-<!-- Fill in after running notebook 04 -->
+- Isolation Forest and the ensemble tied for the strongest F1-score on the current synthetic dataset.
+- DBSCAN detected every tampered ride but at the cost of flagging all normal rides, making it unsuitable on its own.
+- The current pipeline remains below the research target of F1 ≥ 0.85, indicating further simulation and model tuning work is still needed.
 
 ## Figures
 

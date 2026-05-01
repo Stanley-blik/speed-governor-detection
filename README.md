@@ -158,9 +158,10 @@ python src/visualize.py --results results/metrics/output.json
 
 | Model | Precision | Recall | F1-Score |
 |---|---|---|---|
-| Z-Score Baseline | — | — | — |
-| Isolation Forest | — | — | — |
-| DBSCAN | — | — | — |
+| Z-Score Baseline | 0.976 | 0.273 | 0.427 |
+| Isolation Forest | 0.780 | 0.780 | 0.780 |
+| DBSCAN | 0.300 | 1.000 | 0.462 |
+| Ensemble | 0.780 | 0.780 | 0.780 |
 
 ---
 
