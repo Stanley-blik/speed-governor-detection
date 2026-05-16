@@ -53,6 +53,7 @@ def apply_zscore_threshold(scored: pd.DataFrame, threshold: float = 2.5) -> pd.D
         ]
         trigger_columns.append(",".join(triggered) if triggered else "")
     results["zscore_trigger_features"] = trigger_columns
+    results["zscore_trigger_features"] = results["zscore_trigger_features"].fillna("")
     results["zscore_prediction"] = results["zscore_flagged"].astype(int)
     return results
 
