@@ -63,19 +63,28 @@ SpeedSentinel/
 │
 ├── notebooks/
 │   ├── 01_data_simulation.ipynb
-│   ├── 02_eda_and_preprocessing.ipynb
+│   ├── 02_eda_preprocessing.ipynb
 │   ├── 03_anomaly_detection.ipynb
-│   └── 04_validation_and_results.ipynb
+│   └── 04_validation_results.ipynb
 │
 ├── src/
 │   ├── simulate.py             # Synthetic data generator
 │   ├── preprocess.py           # Cleaning & feature engineering
 │   ├── detect.py               # Core anomaly detection logic
+│   ├── validate.py             # Evaluation & cross-validation
 │   └── visualize.py            # Plotting utilities
+│
+├── docs/other/
+│   ├── METHODOLOGY.md
+│   ├── DATASET.md
+│   ├── RESULTS.md
+│   ├── ROADMAP.md
+│   ├── DEPLOYMENT.md
+│   └── REFERENCES.md
 │
 ├── results/
 │   ├── figures/                # Anomaly plots, speed profiles
-│   └── metrics/                # Evaluation reports
+│   └── metrics/                # Evaluation reports (CSV)
 │
 ├── report/
 │   └── SpeedSentinel_Report.pdf
@@ -133,8 +142,8 @@ Python 3.9+
 
 ### Installation
 ```bash
-git clone https://github.com/YOUR_USERNAME/SpeedSentinel.git
-cd SpeedSentinel
+git clone https://github.com/Stanley-blik/speed-governor-detection.git
+cd speed-governor-detection
 pip install -r requirements.txt
 ```
 
@@ -147,21 +156,23 @@ python src/simulate.py --output data/simulated/rides.csv
 python src/detect.py --input data/simulated/rides.csv --method isolation_forest
 
 # Visualize results
-python src/visualize.py --results results/metrics/output.json
+python src/visualize.py --input data/simulated/rides.csv
 ```
 
 ---
 
 ## 📊 Results
 
-> *(Results will be updated as experiments are completed)*
+Full results and figures are documented in [docs/other/RESULTS.md](docs/other/RESULTS.md).
 
-| Model | Precision | Recall | F1-Score |
-|---|---|---|---|
-| Z-Score Baseline | 0.976 | 0.273 | 0.427 |
-| Isolation Forest | 0.780 | 0.780 | 0.780 |
-| DBSCAN | 0.300 | 1.000 | 0.462 |
-| Ensemble | 0.780 | 0.780 | 0.780 |
+| Model | Precision | Recall | F1-Score | ROC-AUC |
+|---|---|---|---|---|
+| Z-Score Baseline | 0.976 | 0.273 | 0.427 | 0.778 |
+| Isolation Forest | 0.780 | 0.780 | 0.780 | 0.907 |
+| DBSCAN | 0.300 | 1.000 | 0.462 | 0.500 |
+| Ensemble | 0.780 | 0.780 | 0.780 | 0.855 |
+
+Isolation Forest achieves the strongest balanced performance (F1: 0.78, AUC: 0.91). Cross-validation over 5 folds yields a mean F1 of 0.783 (±0.069), confirming stability on the synthetic dataset.
 
 ---
 
@@ -192,6 +203,18 @@ This project is licensed under the MIT License — see [LICENSE](LICENSE) for de
 ## 🙏 Acknowledgements
 
 This research is motivated by the urgent need to reduce road fatalities in Kenya, and is dedicated to all families affected by preventable boda boda accidents.
+
+---
+
+## 📎 Cite This Work
+
+If you reference this project in academic work, please cite it as:
+
+```
+Limbe, D. & Isaac, S. (2026). SpeedSentinel: Detecting Speed Governor Tampering
+in Kenyan Motorcycles Using Data-Driven Methods. GitHub.
+https://github.com/Stanley-blik/speed-governor-detection
+```
 
 ---
 
