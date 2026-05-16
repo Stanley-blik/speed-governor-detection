@@ -71,8 +71,13 @@ SpeedSentinel/
 │   ├── simulate.py             # Synthetic data generator
 │   ├── preprocess.py           # Cleaning & feature engineering
 │   ├── detect.py               # Core anomaly detection logic
+│   ├── train.py                # Train and serialize the Isolation Forest model
+│   ├── predict.py              # Run inference using a saved model
 │   ├── validate.py             # Evaluation & cross-validation
 │   └── visualize.py            # Plotting utilities
+│
+├── model/
+│   └── isoforest.joblib        # Serialized Isolation Forest (GitHub Release asset)
 │
 ├── docs/other/
 │   ├── METHODOLOGY.md
@@ -150,13 +155,22 @@ pip install -r requirements.txt
 ### Run Detection
 ```bash
 # Simulate a dataset
-python src/simulate.py --output data/simulated/rides.csv
+python src/simulate.py --output data/simulated/rides_raw.csv
 
-# Run anomaly detection
-python src/detect.py --input data/simulated/rides.csv --method isolation_forest
+# Preprocess and extract features
+python src/preprocess.py --input data/simulated/rides_raw.csv
+
+# Run full anomaly detection (Z-Score · Isolation Forest · DBSCAN · Ensemble)
+python src/detect.py --input data/processed/features.csv --output results/metrics
+
+# Train and serialize the Isolation Forest model
+python src/train.py --features data/processed/features.csv --output model/isoforest.joblib
+
+# Run inference on new data using the saved model
+python src/predict.py --features data/processed/features.csv --model model/isoforest.joblib
 
 # Visualize results
-python src/visualize.py --input data/simulated/rides.csv
+python src/visualize.py
 ```
 
 ---
