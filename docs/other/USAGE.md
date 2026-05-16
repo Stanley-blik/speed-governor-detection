@@ -29,6 +29,20 @@ python3 -m venv .venv
 .venv/bin/python src/validate.py --features data/processed/features.csv --metrics_dir results/metrics
 ```
 
+## Train and Serialize the Model
+
+```bash
+.venv/bin/python src/train.py --features data/processed/features.csv --output model/isoforest.joblib
+```
+
+## Run Inference on New Data
+
+```bash
+.venv/bin/python src/predict.py --features data/processed/features.csv --model model/isoforest.joblib
+```
+
+Output is written to `results/metrics/predictions.csv` with columns: `ride_id`, `verdict`, `confidence`, `anomaly_score`.
+
 ## Generate Figures and Report
 
 ```bash
