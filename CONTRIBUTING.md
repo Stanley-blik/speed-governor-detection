@@ -2,7 +2,7 @@
 
 ## Welcome
 
-SpeedSentinel is currently led by two researchers and is being developed as a research-first repository. Community feedback is welcome after publication, especially where it improves methodological rigor, reproducibility, or deployment realism.
+SpeedSentinel is currently led by two researchers and is being developed as a research-first repository. This project is under active academic review — external pull requests will not be merged during this period. Community feedback on methodology, reproducibility, or deployment realism is welcome via Issues.
 
 ## Researchers
 
